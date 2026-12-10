@@ -19,7 +19,7 @@ const T = {
   en: {
     noRows: "No products match that.", allergyNote: "⚠ For allergies, always check the label on the pack. This data comes from volunteers and can be incomplete.",
     title: "Ask your data", by: "A project by", tagline: "Turns plain-language questions into SQL", headline: "Turn plain-language questions into SQL",
-    secHow: "How it works", how1: "You ask in plain English or French.", how2: "The AI writes an SQL query, and it is checked three ways.", how3: "It runs on the data in your browser. Tap See query on any answer to check it matches your question.", secData: "The data", secAsk: "Ask about", about: "About",
+    secHow: "How it works", how1: "You ask in plain English or French.", how2: "The AI writes an SQL query, and it is checked three ways.", how3: "It runs on the data in your browser. Tap See query on any answer to check it matches your question.", secData: "The data", secAsk: "Ask about", about: "About", chatTab: "Chat",
     inIt: "What's in it", inItText: "400,062 packaged foods sold in France, from their labels: brand, food type, Nutri-Score, processing, allergens, nutrients, and claims like organic or vegan.",
     notIn: "What's not", notInText: "Prices, sales, stores, stock, expiry dates or reviews.",
     from: "Source", fromText: "Open Food Facts, a free database built by volunteers. Cleaned and checked by me; some details can still be missing.",
@@ -46,7 +46,7 @@ const T = {
   fr: {
     noRows: "Aucun produit ne correspond.", allergyNote: "⚠ En cas d'allergie, vérifiez toujours l'étiquette sur l'emballage. Ces données viennent de bénévoles et peuvent être incomplètes.",
     title: "Interrogez les données", by: "Un projet de", tagline: "Transforme vos questions en requêtes SQL", headline: "Transformez vos questions en requêtes SQL",
-    secHow: "Comment ça marche", how1: "Vous posez votre question en français ou en anglais.", how2: "L'IA écrit une requête SQL, vérifiée de trois façons.", how3: "Elle s'exécute sur les données dans votre navigateur. Touchez Voir la requête pour vérifier qu'elle correspond à votre question.", secData: "Les données", secAsk: "Thèmes", about: "À propos",
+    secHow: "Comment ça marche", how1: "Vous posez votre question en français ou en anglais.", how2: "L'IA écrit une requête SQL, vérifiée de trois façons.", how3: "Elle s'exécute sur les données dans votre navigateur. Touchez Voir la requête pour vérifier qu'elle correspond à votre question.", secData: "Les données", secAsk: "Thèmes", about: "À propos", chatTab: "Discussion",
     inIt: "Ce qu'elles contiennent", inItText: "400 062 produits emballés vendus en France, d'après leurs étiquettes : marque, type d'aliment, Nutri-Score, transformation, allergènes, nutriments et mentions comme bio ou végan.",
     notIn: "Ce qu'elles ne contiennent pas", notInText: "Prix, ventes, magasins, stocks, dates de péremption ou avis.",
     from: "Source", fromText: "Open Food Facts, une base gratuite construite par des bénévoles. Nettoyée et vérifiée par moi ; certains détails peuvent manquer.",
@@ -280,7 +280,7 @@ function renderTopics() {
   for (const key of Object.keys(TOPICS)) {
     const b = document.createElement("button"); b.textContent = T[lang].topics[key];
     b.onclick = () => {
-      $("side").classList.remove("open");
+      showTab(false);   // a topic picked from About goes back to the chat
       const qs = LIB.filter(q => q.tags.some(x => TOPICS[key].includes(x)));
       chipRow(qs, t("topicIntro", { x: T[lang].topics[key].toLowerCase() }));
       setBusy(false);
@@ -582,8 +582,13 @@ function answer(r, info) {
 }
 
 // ---------- side panel on phones: "About" opens it, tapping outside closes it ----------
-$("menu").onclick = (e) => { e.stopPropagation(); $("side").classList.toggle("open"); };
-document.addEventListener("click", (e) => { if (!$("side").contains(e.target) && e.target !== $("menu")) $("side").classList.remove("open"); });
+// ---------- phones and the portfolio's chat box: two tabs, Chat and About ----------
+function showTab(about) {
+  document.body.classList.toggle("about", about);
+  $("menu").classList.toggle("on", about); $("tChat").classList.toggle("on", !about);
+}
+$("menu").onclick = () => showTab(true);
+$("tChat").onclick = () => showTab(false);
 
 // ---------- language switch and wiring ----------
 let pendingPrepared = null;

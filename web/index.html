@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+<script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("embed");</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -133,20 +134,31 @@
     #go:disabled, .starter:disabled, .chip:disabled, .topics button:disabled { opacity: 0.55; cursor: wait; }
     .foot { max-width: 760px; margin: 8px auto 0; text-align: center; font-size: 11px; color: var(--text-3); }
 
-    /* phones: the side panel slides in from the left when "About" is tapped */
+    /* phones and the chat box on the portfolio site: two tabs at the top, Chat and About.
+       About shows the side panel's content in place of the conversation; Chat brings the conversation back. */
+    .tabs2 { display: none; background: var(--panel); border-radius: 999px; padding: 3px; gap: 2px; }
+    .tabs2 button { border: 0; background: none; border-radius: 999px; padding: 5px 14px; font-size: 13px; font-weight: 500; color: var(--text-2); }
+    .tabs2 button.on { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
     @media (max-width: 860px) {
-      aside { position: fixed; inset: 0 auto 0 0; width: min(320px, 88vw); z-index: 5; transform: translateX(-100%); transition: transform .25s ease; box-shadow: 0 0 40px rgba(0,0,0,.15); }
-      aside.open { transform: none; }
-      .bar { padding: 12px 16px; gap: 10px; }
-      .bar .mobile-title, .bar .menu { display: block; }
-      .bar { flex-wrap: wrap; }
-      .headline { order: 3; flex-basis: 100%; font-size: 21px; padding: 8px 0 0; gap: 8px; }
-      .headline .logo { width: 26px; height: 26px; }   /* on phones it sits on its own line under the top bar */
+      .layout { flex-direction: column; }
+      .main { order: 1; flex: 1; min-height: 0; }
+      aside { order: 2; display: none; width: auto; border-right: 0; padding: 18px 18px 22px; }
+      body.about .main { flex: none; }
+      body.about #thread, body.about .dock { display: none; }
+      body.about aside { display: flex; flex: 1; min-height: 0; }
+      .tabs2 { display: inline-flex; }
+      .bar { padding: 10px 14px; gap: 10px; flex-wrap: wrap; }
+      .bar .mobile-title { display: none; }
+      .headline { order: 3; flex-basis: 100%; font-size: 19px; padding: 6px 0 0; gap: 8px; }
+      .headline .logo { width: 24px; height: 24px; }
+      body.about .headline { display: none; }
       .col { padding: 8px 14px 18px; }
       .dock { padding: 0 12px 12px; }
       .bot, .flip, .bot.wide { max-width: 100%; width: 100%; }
       .me { max-width: 88%; }
     }
+    /* inside the portfolio's chat box the page is small: keep the headline short */
+    html.embed .headline { font-size: 17px; }
   </style>
 </head>
 <body>
@@ -181,7 +193,7 @@
 
   <div class="main">
     <div class="bar">
-      <button class="menu" id="menu" data-t="about">About</button>
+      <div class="tabs2" role="tablist"><button id="tChat" class="on" data-t="chatTab">Chat</button><button id="menu" data-t="about">About</button></div>
       <span class="mobile-title" data-t="title">Ask your data</span>
       <div class="headline">
         <!-- logo: a speech bubble (the question) holding table rows (the data and its query) -->
