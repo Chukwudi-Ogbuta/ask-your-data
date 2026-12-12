@@ -79,7 +79,12 @@
     .sw { display: inline-flex; background: #F0EDE6; border-radius: 999px; padding: 2px; margin-left: auto; flex: none; }
     .sw button { border: 0; background: transparent; border-radius: 999px; padding: 3px 11px; font-size: 12px; color: var(--text-2); }
     .sw button.on { background: var(--accent); color: var(--on-accent); }
-    .report { font-size: 12px; color: #B3362B; text-decoration: none; font-weight: 500; background: none; border: 0; padding: 0; }
+    /* "Report a problem": quiet grey flag bottom-right; the words appear only on hover (red), never in the way */
+    .rfoot { display: flex; justify-content: flex-end; margin-top: 6px; }
+    .report { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #B8B0A5; background: none; border: 0; padding: 2px 0; cursor: pointer; }
+    .report span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .25s ease, opacity .2s ease; }
+    .report:hover, .report:focus-visible { color: #B3362B; }
+    .report:hover span, .report:focus-visible span { max-width: 160px; opacity: 1; }
     .rbox { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 13px; }
     .rbox .rq { color: var(--text-2); margin-bottom: 8px; }
     .rbox .rq.ok { color: var(--accent); font-weight: 500; margin: 0; }
@@ -87,8 +92,6 @@
     .rbox .rrow { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
     .rbox button { border-radius: 999px; padding: 5px 14px; font-size: 13px; border: 1px solid var(--line); background: var(--card); }
     .rbox .rsend { background: #B3362B; border-color: #B3362B; color: #fff; }
-    .report::before { content: "⚑ "; }
-    .report:hover { text-decoration: underline; }
     /* "See query": green text with an eye, so it stands out from "Answer" */
     .sw button.q { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-weight: 500; }
     .sw button.q.on { color: var(--on-accent); }

@@ -458,7 +458,7 @@ function openReport(face, payload) {
     box.querySelector(".rsend").disabled = true;
     const ok = await sendReport({ ...payload, comment: box.querySelector("input").value }).catch(() => false);
     box.innerHTML = `<div class="rq ${ok ? "ok" : ""}">${esc(ok ? t("reportThanks") : t("reportFail"))}</div>`;
-    if (ok) face.querySelectorAll(".report").forEach(a => a.remove());
+    if (ok) face.querySelectorAll(".rfoot").forEach(a => a.remove());
   };
 }
 
@@ -566,15 +566,18 @@ function answer(r, info) {
   const back = `<pre>${esc(prettySql(info.sql))}</pre><ul class="checks">${checks.map(([c, cls]) => `<li class="${cls || ""}">${esc(c)}</li>`).join("")}</ul>`;
 
   const summary = data.slice(0, 5).map(row => cols.map(c => row[c]).join(" | ")).join(" ; ") || t("noRows");
-  const rep = `<button class="report" type="button">${t("report")}</button>`;
+  // "Report a problem": a small grey flag in the card's bottom corner; its words only slide out on hover,
+  // so it is there when needed but never competes with "Answer" and "See query"
+  const flag = `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M5 21V4m0 0h11l-2 4 2 4H5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const rep = `<div class="rfoot"><button class="report" type="button" title="${esc(t("report"))}" aria-label="${esc(t("report"))}">${flag}<span>${t("report")}</span></button></div>`;
   const reportPayload = { question: info.question, answer: summary, sql: info.sql, model: info.prepared ? "prepared question" : info.model, lang };
   // small eye icon for "See query"
   const eye = `<svg class="eye" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
   const sw = (on) => `<div class="sw"><button class="${on === "a" ? "on" : ""}" data-f="a">${t("fAnswer")}</button><button class="q ${on === "q" ? "on" : ""}" data-f="q">${eye}${t("fQuery")}</button></div>`;
   const card = document.createElement("div"); card.className = "flip";
   card.innerHTML = `<div class="in">
-      <div class="face front"><div class="top">${rep}${sw("a")}</div>${front}</div>
-      <div class="face back"><div class="top"><span class="sec" style="margin:0">${t("backTitle")}</span>${sw("q")}</div>${back}<div style="margin-top:10px">${rep}</div></div></div>`;
+      <div class="face front"><div class="top">${sw("a")}</div>${front}${rep}</div>
+      <div class="face back"><div class="top"><span class="sec" style="margin:0">${t("backTitle")}</span>${sw("q")}</div>${back}${rep}</div></div>`;
   card.querySelectorAll("[data-f]").forEach(b => b.onclick = () => card.classList.toggle("turned", b.dataset.f === "q"));
   card.querySelectorAll(".report").forEach(b => b.onclick = () => openReport(b.closest(".face"), reportPayload));
   add(card);
